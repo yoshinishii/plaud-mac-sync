@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>plaud-mac-sync 使い方</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #666;
+    --accent: #2563eb;
+    --border: #e5e7eb;
+    --code-bg: #f3f4f6;
+    --green: #16a34a;
+    --red: #dc2626;
+    --yellow: #ca8a04;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Hiragino Kaku Gothic ProN", "ヒラギノ角ゴ ProN W3", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 120px;
+    line-height: 1.75;
+    font-size: 15px;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 0 0 4px;
+    font-weight: 700;
+  }
+  .lead {
+    color: var(--muted);
+    margin: 0 0 40px;
+    font-size: 14px;
+  }
+  h2 {
+    font-size: 20px;
+    margin: 48px 0 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+  }
+  h2:first-of-type { border-top: none; padding-top: 0; margin-top: 32px; }
+  h3 {
+    font-size: 16px;
+    margin: 24px 0 8px;
+    font-weight: 600;
+  }
+  p, li { margin: 0 0 12px; }
+  ul, ol { padding-left: 24px; }
+  code {
+    font-family: "SF Mono", Monaco, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 12px 0;
+  }
+  pre code { background: transparent; padding: 0; }
+  .box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 16px 0;
+  }
+  .note {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+  .warn {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+  .ok {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+  .label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .label-note { background: #fde68a; color: #713f12; }
+  .label-warn { background: #fecaca; color: #7f1d1d; }
+  .label-ok { background: #bbf7d0; color: #14532d; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: top;
+  }
+  th { font-weight: 600; background: #fafafa; }
+  .toc {
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 0 0 40px;
+    font-size: 14px;
+  }
+  .toc ol { padding-left: 20px; margin: 0; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .flow > div {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .flow .arrow {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    padding: 0;
+  }
+  .kbd {
+    display: inline-block;
+    font-family: monospace;
+    background: #f3f4f6;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+  footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<h1>plaud-mac-sync 使い方</h1>
+<p class="lead">PLAUD NotePin の録音を <code>~/議事録/</code> に自動保存する CLI ツール — v0.1</p>
+
+<div class="toc">
+  <strong>目次</strong>
+  <ol>
+    <li><a href="#about">このツールは何?</a></li>
+    <li><a href="#daily">毎日の使い方(仕組み)</a></li>
+    <li><a href="#commands">コマンド一覧</a></li>
+    <li><a href="#files">保存されるファイル</a></li>
+    <li><a href="#daemon">自動起動(launchd 常駐)</a></li>
+    <li><a href="#troubleshoot">トラブルシューティング</a></li>
+    <li><a href="#cost">お金について</a></li>
+    <li><a href="#appendix">付録: 設定ファイルの場所</a></li>
+  </ol>
+</div>
+
+<h2 id="about">1. このツールは何?</h2>
+
+<p>PLAUD NotePin で録音した音声が、Mac ログイン中ずっと 60 秒おきに勝手に <code>~/議事録/</code> に降ってくる。それだけ。</p>
+
+<h3>ビフォー</h3>
+<ol>
+  <li>NotePin で録音</li>
+  <li>PLAUD アプリを起動して Bluetooth 同期</li>
+  <li>アプリで「共有」をタップ</li>
+  <li>NotebookLM を開いて取り込み</li>
+  <li>ファイル名を直す</li>
+</ol>
+
+<h3>アフター</h3>
+<ol>
+  <li>NotePin で録音</li>
+  <li>PLAUD アプリで Bluetooth 同期 <em>(これは物理的にどうしても必要)</em></li>
+  <li><strong>Mac を放置 — 60 秒以内に <code>~/議事録/</code> に現れる</strong></li>
+</ol>
+
+<h2 id="daily">2. 毎日の使い方(仕組み)</h2>
+
+<div class="flow">
+  <div>① NotePin で<br>録音する</div>
+  <div class="arrow">→</div>
+  <div>② PLAUD アプリ開いて<br>Bluetooth 同期</div>
+  <div class="arrow">→</div>
+</div>
+<div class="flow">
+  <div>③ PLAUD クラウドに<br>文字起こし完了</div>
+  <div class="arrow">→</div>
+  <div>④ <strong>60 秒以内に<br><code>~/議事録/</code> に降る</strong></div>
+  <div class="arrow">✓</div>
+</div>
+
+<p>③ の「文字起こし完了」までは PLAUD 側の処理時間がかかる。録音直後は来ないので待つ。5 分録音で数分程度。</p>
+
+<div class="box note">
+  <span class="label label-note">POINT</span>
+  <strong>Bluetooth 同期だけは物理的に必須。</strong>NotePin は USB 直挿しできない設計なので、アプリ起動 + デバイス接続の一手間は避けられない。ここから先が全部自動化される。
+</div>
+
+<h2 id="commands">3. コマンド一覧</h2>
+
+<p>ターミナルで使うコマンド。普段使うのは <code>sync</code> くらいで、install-agent したあとは何も触らなくていい。</p>
+
+<table>
+  <tr><th>コマンド</th><th>役割</th><th>使うタイミング</th></tr>
+  <tr>
+    <td><code>plaud-mac-sync sync</code></td>
+    <td>未処理ファイルを 1 回だけダウンロード</td>
+    <td>手動で取りに行きたいとき</td>
+  </tr>
+  <tr>
+    <td><code>plaud-mac-sync sync --dry-run</code></td>
+    <td>ダウンロードせず「何が降りてくるか」だけ表示</td>
+    <td>動作確認・事前チェック</td>
+  </tr>
+  <tr>
+    <td><code>plaud-mac-sync init</code></td>
+    <td>JWT・保存先などを対話入力で設定</td>
+    <td>初回セットアップ or JWT 再取得時</td>
+  </tr>
+  <tr>
+    <td><code>plaud-mac-sync install-agent</code></td>
+    <td>launchd に登録して 60 秒おきに自動 sync</td>
+    <td>常駐化したいとき(1 回実行すれば永続)</td>
+  </tr>
+  <tr>
+    <td><code>plaud-mac-sync uninstall</code></td>
+    <td>常駐を解除し Keychain も削除</td>
+    <td>使うのをやめるとき</td>
+  </tr>
+</table>
+
+<h2 id="files">4. 保存されるファイル</h2>
+
+<h3>ファイル名の形式</h3>
+
+<pre><code>YYYY-MM-DD_HH-mm_{タイトル}.{mp3 or opus}</code></pre>
+
+<p>例:</p>
+
+<pre><code>2025-09-25_14-09_09-25 会議概要- ケータリング採算管理.opus
+2025-09-25_10-43_総務部面接2025.0925.mp3</code></pre>
+
+<ul>
+  <li>日時: 録音開始時刻(PLAUD 側の start_time)</li>
+  <li>タイトル: PLAUD アプリで付けた名前がそのまま使われる</li>
+  <li>拡張子: 元ファイルの形式(mp3 が多いが opus の録音もある)</li>
+</ul>
+
+<h3>.md ファイル(文字起こし)</h3>
+
+<p>音声と同じ名前で <code>.md</code> ファイルも保存される。中身は:</p>
+
+<ul>
+  <li>PLAUD の AI 要約(Markdown 形式)</li>
+  <li>話者分離された文字起こし全文(時刻付き)</li>
+</ul>
+
+<p>このまま NotebookLM や Obsidian に放り込める。</p>
+
+<div class="box ok">
+  <span class="label label-ok">TIP</span>
+  録音時に PLAUD アプリ側で <strong>会議名を編集しておく</strong> と、そのまま Mac 側のファイル名になる。録音直後にタイトルを付ける習慣をつけておくと便利。
+</div>
+
+<h2 id="daemon">5. 自動起動(launchd 常駐)</h2>
+
+<p>一度登録すれば、Mac 起動中ずっと 60 秒おきに自動で sync が走る。</p>
+
+<h3>登録する</h3>
+
+<pre><code>plaud-mac-sync install-agent</code></pre>
+
+<p>これで <code>~/Library/LaunchAgents/com.plaud-sync.mac.plist</code> が作られ、macOS の launchd に登録される。<strong>Mac を再起動しても自動で復活する。</strong></p>
+
+<h3>動いてるか確認する</h3>
+
+<pre><code>launchctl list | grep plaud-mac-sync</code></pre>
+
+<p>行が表示されれば稼働中。</p>
+
+<h3>ログを見る</h3>
+
+<pre><code>tail -f ~/.plaud-mac-sync/logs/sync.jsonl</code></pre>
+
+<p>JSON Lines 形式で追記されていく。新しいファイルを拾うとそのイベントが記録される。</p>
+
+<h3>解除する</h3>
+
+<pre><code>plaud-mac-sync uninstall</code></pre>
+
+<p>launchd から外し、Keychain の JWT も削除。過去に降ったファイルと DB は残る。</p>
+
+<h2 id="troubleshoot">6. トラブルシューティング</h2>
+
+<h3>「JWT が無効または期限切れです」と出る</h3>
+
+<p>PLAUD の JWT は約 10 ヶ月で切れる。再取得手順:</p>
+
+<ol>
+  <li>Chrome / Safari で <code>https://web.plaud.ai</code> を開いてログイン</li>
+  <li><strong>右クリック → 検証</strong>(デベロッパーツール)</li>
+  <li><strong>Application → Local Storage → https://web.plaud.ai</strong></li>
+  <li>Key 一覧の中の <code>tokenstr</code> の Value をコピー</li>
+  <li>ターミナルで <code>plaud-mac-sync init</code> を再実行して新しい値を入れる</li>
+</ol>
+
+<h3>ファイルが降ってこない</h3>
+
+<ol>
+  <li>PLAUD アプリで Bluetooth 同期したか? (物理的にこれが必要)</li>
+  <li>PLAUD 側で文字起こし完了した? (<strong>トランスクリプト</strong>タブで見える状態)</li>
+  <li>手動で <code>plaud-mac-sync sync --dry-run</code> してみる → 「pending: 0」なら PLAUD 側がまだ終わってない</li>
+  <li>launchd が動いてる? → <code>launchctl list | grep plaud</code></li>
+</ol>
+
+<h3>うまく行かない - ログを見る</h3>
+
+<pre><code>tail -50 ~/.plaud-mac-sync/logs/sync.jsonl</code></pre>
+
+<p>level=error / warn の行を探すと原因が書いてある。</p>
+
+<div class="box warn">
+  <span class="label label-warn">NOTE</span>
+  PLAUD は非公式 API を叩いているので、PLAUD 側のアップデートで壊れる可能性がある。急に動かなくなったら、開発時に参照した <code>openplaud/openplaud</code> の最新実装を確認して <code>src/plaud/client.ts</code> を直す必要がある。
+</div>
+
+<h2 id="cost">7. お金について</h2>
+
+<table>
+  <tr><th>項目</th><th>課金</th><th>解説</th></tr>
+  <tr><td>PLAUD API</td><td>0円</td><td>既存のサブスクに含まれる</td></tr>
+  <tr><td>音声ダウンロード</td><td>0円</td><td>自分の録音を落としてるだけ</td></tr>
+  <tr><td>Anthropic API(タイトル生成)</td><td><strong>0円(キー未登録時)</strong></td><td>Keychain に Anthropic キーが無ければ呼ばれない</td></tr>
+  <tr><td>launchd 常駐</td><td>0円</td><td>macOS 標準機能</td></tr>
+</table>
+
+<p>現状は Anthropic キーを登録していないので、タイトルは PLAUD が付けた名前をそのまま使う。一切課金が発生しない状態。</p>
+
+<h3>タイトル自動生成を後から足すなら</h3>
+
+<p>もし PLAUD のファイル名だとイマイチで、Claude で綺麗なタイトルを付け直したくなったら:</p>
+
+<ol>
+  <li><a href="https://console.anthropic.com/settings/billing">console.anthropic.com</a> で数ドル入金</li>
+  <li>API キーを作成</li>
+  <li><code>plaud-mac-sync init</code> を再実行して Anthropic キーを入力</li>
+</ol>
+
+<p>コスト目安: 1 ファイルあたり約 0.1 円 (Claude Haiku 4.5)。月 100 件録音でも 10 円程度。</p>
+
+<h2 id="appendix">8. 付録: 設定ファイルの場所</h2>
+
+<table>
+  <tr><th>パス</th><th>中身</th></tr>
+  <tr><td><code>~/議事録/</code></td><td>ダウンロードされた mp3/opus と .md</td></tr>
+  <tr><td><code>~/.plaud-mac-sync/config.json</code></td><td>保存先、ポーリング間隔、リージョン等</td></tr>
+  <tr><td><code>~/.plaud-mac-sync/state.db</code></td><td>処理済みファイル ID の SQLite(二重DL防止)</td></tr>
+  <tr><td><code>~/.plaud-mac-sync/logs/sync.jsonl</code></td><td>sync の実行ログ(JSON Lines)</td></tr>
+  <tr><td><code>~/Library/LaunchAgents/com.plaud-sync.mac.plist</code></td><td>launchd 設定(install-agent で自動生成)</td></tr>
+  <tr><td>macOS Keychain: <code>plaud-mac-sync</code></td><td>JWT(と、設定していれば Anthropic キー)</td></tr>
+</table>
+
+<h3>設定を変えたい</h3>
+
+<p><code>~/.plaud-mac-sync/config.json</code> を直接編集して保存すれば次回 sync から反映される。</p>
+
+<pre><code>{
+  "version": 1,
+  "region": "global",
+  "saveDirectory": "/Users/your-name/議事録",
+  "pollIntervalSeconds": 60,
+  "transcriptMd": true,
+  "claudeModel": "claude-haiku-4-5-20251001",
+  "logLevel": "info"
+}</code></pre>
+
+<ul>
+  <li><strong>saveDirectory</strong>: 保存先を別フォルダに変えたいなら</li>
+  <li><strong>pollIntervalSeconds</strong>: 30〜3600 秒。Bluetooth 同期のタイミングに合わせて調整可</li>
+  <li><strong>transcriptMd</strong>: <code>false</code> で .md 出力を止められる</li>
+  <li><strong>logLevel</strong>: <code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code></li>
+</ul>
+
+<p>ポーリング間隔を変えた後は launchd を再登録すると新値が反映される:</p>
+
+<pre><code>plaud-mac-sync uninstall -y
+plaud-mac-sync install-agent</code></pre>
+
+<footer>
+  plaud-mac-sync v0.1 / 2026-04<br>
+  Claude Code によって実装
+</footer>
+
+</body>
+</html>
